@@ -10,18 +10,11 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Clears and settles trades by applying double-entry ledger entries against
- * cash and the traded asset for both counterparties.
- */
 @Service
 public class SettlementService {
 
-    /**
-     * The exchange's own treasury account (System Vault + fee revenue). All
-     * deposit/withdraw/fee entries post a balancing leg here so the journal is
-     * always double-entry (total debits == total credits per asset).
-     */
+    /** The exchange's own treasury account (System Vault + fee revenue): every deposit,
+    * withdrawal and fee posts a balancing leg here so debits == credits per asset. */
     private static final long SYSTEM_ACCOUNT = 0L;
 
     private final LedgerService ledger;
@@ -51,11 +44,9 @@ public class SettlementService {
             ledger.applySell(t.sellerAccountId(), t.symbol(), t.quantity(), t.price());
             ledger.setLastPrice(t.symbol(), t.price());
 
-            // Buyer: debit cash (notional + fee), credit stock.
             out.add(ledger.record(t.buyerAccountId(), "CASH", buyerCost, BigDecimal.ZERO, ref, "BUY"));
             out.add(ledger.record(t.buyerAccountId(), stock, BigDecimal.ZERO, t.quantity(), ref, "BUY"));
 
-            // Seller: credit cash (notional - fee), debit stock.
             out.add(ledger.record(t.sellerAccountId(), "CASH", BigDecimal.ZERO, sellerProceeds, ref, "SELL"));
             out.add(ledger.record(t.sellerAccountId(), stock, t.quantity(), BigDecimal.ZERO, ref, "SELL"));
 
@@ -74,7 +65,6 @@ public class SettlementService {
     }
 
     public List<LedgerEntry> deposit(long accountId, String asset, BigDecimal amount) {
-        // Balanced double-entry: credit the user, debit the System Vault.
         List<LedgerEntry> out = new ArrayList<>(2);
         out.add(ledger.record(accountId, asset, BigDecimal.ZERO, amount, "deposit", "DEPOSIT"));
         out.add(ledger.record(SYSTEM_ACCOUNT, asset, amount, BigDecimal.ZERO, "deposit", "DEPOSIT"));
@@ -85,7 +75,6 @@ public class SettlementService {
         if (ledger.balance(accountId, asset).compareTo(amount) < 0) {
             throw new InsufficientFundsException("insufficient " + asset);
         }
-        // Balanced double-entry: debit the user, credit the System Vault.
         List<LedgerEntry> out = new ArrayList<>(2);
         out.add(ledger.record(accountId, asset, amount, BigDecimal.ZERO, "withdraw", "WITHDRAWAL"));
         out.add(ledger.record(SYSTEM_ACCOUNT, asset, BigDecimal.ZERO, amount, "withdraw", "WITHDRAWAL"));

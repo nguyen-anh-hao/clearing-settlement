@@ -9,12 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Samples the transactional outbox so the settlement service exposes the same
- * `trading_outbox_pending` / `trading_outbox_oldest_age_seconds` gauges as the
- * Go producers. The database is allowed to be unavailable at boot, so a failed
- * sample keeps the previous value and logs at debug level.
- */
 @Component
 public class OutboxMetrics {
 

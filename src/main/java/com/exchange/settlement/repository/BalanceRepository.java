@@ -7,11 +7,8 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Materializes the `balances` read-model from the append-only ledger.
- * `total` and `available` move by (credit - debit) per entry; `frozen` stays 0
- * in the demo because pre-trade freezing is owned by the in-memory risk engine.
- */
+/** Materializes the `balances` read-model from the append-only ledger: `total` and `available`
+* move by (credit - debit); `frozen` stays 0 because the risk engine owns pre-trade freezing. */
 @Repository
 public class BalanceRepository {
 

@@ -1,20 +1,3 @@
--- =============================================================================
--- System-of-record schema, owned exclusively by the `clearing-settlement`
--- service (PostgreSQL database `settlement`).
---
--- Applied automatically by the standalone dev stack
--- (deployments/docker/docker-compose.dev.yml mounts this directory into
--- /docker-entrypoint-initdb.d) and by the shared platform Postgres.
---
---   ledger_entries : append-only immutable double-entry journal (source of truth)
---   balances       : materialized read-model derived from ledger_entries
---   trades         : executed fills persisted on settlement
---   outbox         : transactional outbox tailed by Debezium CDC -> Kafka
---
--- All monetary values use NUMERIC (fixed precision) to avoid floating point
--- rounding errors.
--- =============================================================================
-
 CREATE TABLE IF NOT EXISTS balances (
     account_id BIGINT NOT NULL,
     asset       VARCHAR(32) NOT NULL,
@@ -52,21 +35,15 @@ CREATE TABLE IF NOT EXISTS ledger_entries (
 );
 CREATE INDEX IF NOT EXISTS idx_ledger_account ON ledger_entries(account_id);
 
--- =============================================================================
--- Transactional Outbox (Debezium CDC source)
--- The clearing-settlement service writes one row per accounting event in the
--- SAME transaction as the ledger/trades/balances writes. Debezium tails this
--- table and relays events to Kafka. `payload` holds Confluent-framed Avro bytes
--- (magic byte + schema id + Avro) registered in the Schema Registry.
---
--- Column names match the Debezium Outbox Event Router SMT defaults.
--- =============================================================================
+-- Transactional Outbox (Debezium CDC source): one row per accounting event,
+-- written in the SAME transaction as ledger/trades/balances; `payload` is Confluent-framed
+-- Avro (magic byte + schema id); column names match the Outbox Event Router SMT defaults.
 CREATE TABLE IF NOT EXISTS outbox (
     id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    aggregatetype VARCHAR(64)  NOT NULL,   -- e.g. trade | ledger | deposit | withdrawal
-    aggregateid   VARCHAR(64)  NOT NULL,   -- e.g. trade_id / entry_id / account_id
-    type          VARCHAR(128) NOT NULL,   -- e.g. TradeSettledEvent
-    payload       BYTEA        NOT NULL,   -- Confluent-framed Avro bytes
+    aggregatetype VARCHAR(64)  NOT NULL,
+    aggregateid   VARCHAR(64)  NOT NULL,
+    type          VARCHAR(128) NOT NULL,
+    payload       BYTEA        NOT NULL,
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
     published_at  TIMESTAMPTZ,
     status        VARCHAR(16)  NOT NULL DEFAULT 'PENDING',

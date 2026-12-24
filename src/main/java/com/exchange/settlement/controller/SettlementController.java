@@ -27,10 +27,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * HTTP API for clearing & settlement. Monetary values are serialized as plain
- * strings to preserve fixed-point precision across languages.
- */
+/** HTTP API for clearing & settlement; monetary values are plain strings to preserve
+* fixed-point precision across languages. */
 @Tag(name = "Clearing & Settlement",
         description = "Double-entry general ledger and trade settlement. Monetary values are plain strings.")
 @RestController

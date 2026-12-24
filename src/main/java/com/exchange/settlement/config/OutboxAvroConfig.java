@@ -10,17 +10,8 @@ import org.springframework.context.annotation.Configuration;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Configures the Confluent Avro serializer used to frame outbox payloads. It
- * writes Confluent's wire format (magic byte + schema id + Avro bytes) into the
- * outbox `payload` column; Debezium CDC later relays those bytes verbatim to
- * Kafka and Schema Registry holds the schemas.
- *
- * <p>Subject naming uses {@link RecordNameStrategy} so the subject is the
- * record's fully-qualified name (e.g. {@code com.exchange.accounting.TradeSettledEvent})
- * rather than the topic — required for the outbox pattern where the topic is
- * not known at write time.</p>
- */
+/** Confluent Avro serializer framing outbox payloads (magic byte + schema id + Avro);
+* subject naming uses {@link RecordNameStrategy} because the topic is unknown at write time. */
 @Configuration
 public class OutboxAvroConfig {
 

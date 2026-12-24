@@ -6,11 +6,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-/**
- * Persists ledger entries to PostgreSQL via batch insert. The table schema
- * lives in deployments/postgres/init/01_schema.sql. When no datasource is
- * reachable the demo still works in-memory (LedgerService).
- */
 @Repository
 public class LedgerRepository {
 

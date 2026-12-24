@@ -14,12 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Orchestrates the persistence of settlement operations inside a single DB
- * transaction, including the Transactional Outbox write. The ledger rows,
- * trades, balances and the outbox event are committed atomically; Debezium CDC
- * then tails the outbox table and relays the accounting events to Kafka.
- */
+/** Persists a settlement in one DB transaction (ledger rows, trades, balances and the outbox
+* event commit atomically); Debezium CDC then relays the events to Kafka. */
 @Service
 public class SettlementTransactionService {
 

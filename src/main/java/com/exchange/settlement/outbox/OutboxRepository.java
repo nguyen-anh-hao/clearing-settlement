@@ -3,13 +3,8 @@ package com.exchange.settlement.outbox;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/**
- * Writes rows to the {@code outbox} table (schema in
- * deployments/postgres/init/01_schema.sql). Rows are written in the same DB
- * transaction as the ledger/trades/balances writes, so the accounting event is
- * only durable when the business change commits. Debezium CDC tails this table
- * and relays the events to Kafka.
- */
+/** Writes {@code outbox} rows in the same DB transaction as the ledger/trades/balances writes,
+* so an accounting event is durable only when the business change commits. */
 @Repository
 public class OutboxRepository {
 

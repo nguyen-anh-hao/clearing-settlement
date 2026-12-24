@@ -14,11 +14,8 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Builds the accounting event records and writes them into the outbox table
- * (same transaction) for Debezium to relay to Kafka. Monetary values are kept
- * as fixed-point strings, mirroring the existing JSON convention.
- */
+/** Builds accounting events and writes them to the outbox (same transaction) for Debezium;
+* monetary values stay fixed-point strings. */
 @Service
 public class AccountingEventPublisher {
 

@@ -3,11 +3,8 @@ package com.exchange.settlement.controller.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/**
- * Request body for {@code POST /settle}. Carries both the exchange-facing
- * maker/taker identity (persisted in {@code trades}) and the settlement-facing
- * buyer/seller identity (used for the double-entry ledger rows).
- */
+/** Request body for {@code POST /settle}: exchange-facing maker/taker identity for
+* {@code trades} plus settlement-facing buyer/seller identity for the double-entry ledger. */
 @Schema(name = "SettleRequest", description = "A matched trade to clear and settle.")
 public record SettleRequest(
         @JsonProperty("trade_id")

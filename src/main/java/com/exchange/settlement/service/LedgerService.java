@@ -18,12 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Append-only immutable journal plus the derived balances and portfolio/PnL
- * state. In production the journal is persisted to PostgreSQL
- * (deployments/postgres/init/01_schema.sql) via batch inserts; this in-memory
- * implementation keeps the service runnable standalone.
- */
 @Service
 public class LedgerService {
 
@@ -41,12 +35,8 @@ public class LedgerService {
         this.entriesTotal = meters.counter("trading_ledger_entries_total");
     }
 
-    /**
-     * Seeds the entry-id sequence from the persisted journal so that restarting
-     * the service against a non-empty database does not collide with the
-     * {@code ledger_entries} primary key. The service is designed to boot even
-     * when the database is unreachable, so a failure here is logged, not fatal.
-     */
+    /** Seeds the entry-id sequence from the persisted journal so a restart against a non-empty
+    * database does not collide; failure is logged, not fatal (the service boots without the DB). */
     @PostConstruct
     void seedEntryIdSequence() {
         try {
@@ -62,7 +52,6 @@ public class LedgerService {
         }
     }
 
-    // Portfolio / PnL state.
     private final Map<Long, Map<String, BigDecimal>> avgCosts = new ConcurrentHashMap<>();
     private final Map<String, BigDecimal> lastPrices = new ConcurrentHashMap<>();
     private final Map<Long, BigDecimal> realizedPnl = new ConcurrentHashMap<>();
@@ -90,7 +79,6 @@ public class LedgerService {
         return balances.getOrDefault(accountId, Map.of());
     }
 
-    // Moving-average cost basis for a BUY (call before the stock balance grows).
     public void applyBuy(long accountId, String symbol, BigDecimal qty, BigDecimal price) {
         BigDecimal oldQty = balance(accountId, "STOCK:" + symbol);
         BigDecimal oldCost = avgCost(accountId, symbol);
@@ -101,7 +89,6 @@ public class LedgerService {
         avgCosts.computeIfAbsent(accountId, k -> new ConcurrentHashMap<>()).put(symbol, newCost);
     }
 
-    // Realized PnL for a SELL (call before the stock balance shrinks).
     public void applySell(long accountId, String symbol, BigDecimal qty, BigDecimal price) {
         BigDecimal avg = avgCost(accountId, symbol);
         BigDecimal realized = price.subtract(avg).multiply(qty);
@@ -124,12 +111,7 @@ public class LedgerService {
         return realizedPnl.getOrDefault(accountId, BigDecimal.ZERO);
     }
 
-    /**
-     * Marks a trade as settled, returning false if it was already settled. Used
-     * to make the /settle endpoint idempotent against replays.
-     */
     public boolean markTradeSettled(long tradeId) {
         return settledTrades.add(tradeId);
     }
 }
-

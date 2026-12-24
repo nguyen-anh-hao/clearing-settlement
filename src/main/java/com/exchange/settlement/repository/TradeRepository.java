@@ -4,10 +4,6 @@ import com.exchange.settlement.domain.Trade;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/**
- * Persists executed fills to the `trades` table (system of record). The schema
- * lives in deployments/postgres/init/01_schema.sql.
- */
 @Repository
 public class TradeRepository {
 
